@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {{ news_item.title }} :: {{ block.super }}
+{% endblock %}
+
+{% block sidebar %}
+    {% include 'inc/_sidebar.html' %}
+{% endblock %}
+
+{% block content %}
+
+<div class="card mb-3">
+    <div class="card-header">
+        Категория: <a href="{{ news_item.category.get_absolute_url }}">{{ news_item.category }}</a>
+    </div>
+    <div class="card-body">
+        {% if news_item.photo %}
+            <img src="{{ news_item.photo.url }}" alt="" width="350" class="float-left mr-3" style="border-radius: 8px;">
+        {% endif %}
+
+        <h5 class="card-title">{{ news_item.title }}</h5>
+
+        <div class="card-text" style="margin-top: 8px;">
+            {{ news_item.content|safe }}
+        </div>
+    </div>
+    <div class="card-footer text-muted">
+        {{ news_item.created_at|date:"Y-m-d H:i" }}
+    </div>
+</div>
+
+{# Комментарии #}
+<div class="card mb-3">
+    <div class="card-header">
+        Комментарии
+    </div>
+    <div class="card-body">
+
+        {% if comments %}
+            {% for comment in comments %}
+                <div style="margin-bottom: 10px; border-bottom: 1px solid rgba(58,77,147,0.4); padding-bottom: 8px;">
+                    <div style="font-size: 13px; color: #a4add3;">
+                        {{ comment.user.username }} · {{ comment.created_at|date:"d.m.Y H:i" }}
+                    </div>
+                    <div style="margin-top: 4px;">
+                        {{ comment.text|linebreaksbr }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #a4add3;">Пока нет комментариев. Будьте первым!</p>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+            <form method="post" style="margin-top: 12px;">
+                {% csrf_token %}
+                {{ comment_form.text }}
+                <div style="margin-top: 6px;">
+                    <button type="submit" class="btn-main">Отправить комментарий</button>
+                </div>
+            </form>
+        {% else %}
+            <p style="margin-top: 10px; color: #a4add3;">
+                Только авторизованные пользователи могут оставлять комментарии.
+                <a href="{% url 'login' %}" class="btn-link">Войти</a>
+            </p>
+        {% endif %}
+
+    </div>
+</div>
+
+<div class="card-footer text-muted" style="display: flex; justify-content: space-between; align-items: center;">
+    <span>{{ news_item.created_at|date:"Y-m-d H:i" }}</span>
+
+    <div>
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'toggle_like' news_item.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit"
+                        class="btn-main"
+                        style="padding: 4px 12px; font-size: 13px;">
+                    {% if is_liked %}
+                        ❤ Убрать лайк ({{ likes_count }})
+                    {% else %}
+                        ♡ Нравится ({{ likes_count }})
+                    {% endif %}
+                </button>
+            </form>
+        {% else %}
+            <span style="font-size: 13px; color: #a4add3;">
+                ❤ {{ likes_count }}
+            </span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card-text" style="margin-top: 8px;">
+    {{ news_item.content|safe }}
+</div>
+
+<p style="margin-top: 10px; font-size: 13px; color: #a4add3;">
+    ❤ {{ likes_count }} нравится
+</p>
+{% endblock %}

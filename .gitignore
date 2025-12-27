@@ -1,0 +1,28 @@
+# Виртуальное окружение
+venv/
+.env/
+
+# IDE
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Базы данных
+db.sqlite3
+*.sqlite3
+
+# Загруженные файлы (фото и т.п.)
+media/
+
+# Статика, генерируемая collectstatic (если будешь использовать)
+staticfiles/
+
+# Логи
+*.log
+
+# Разное
+.env.local
