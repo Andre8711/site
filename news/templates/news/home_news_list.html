@@ -29,17 +29,18 @@
                 {% endif %}
                 <div class="media-body">
                     <h5 class="card-title">{{ item.title }}</h5>
-                    <p class="card-text">
-                       {{ item.content|safe }}
+                    <p class="card-text card-text-preview">
+                     {{ item.content|truncatechars_html:350|safe }}
                     </p>
-                    <a href="{{ item.get_absolute_url }}" class="btn btn-primary">Читать далее...</a>
+                  <a href="{{ item.get_absolute_url }}" class="btn btn-primary">Читать далее...</a>
+                   
                 </div>
 
             </div>
 
         </div>
         <div class="card-footer text-muted">
-            {{ item.created_at|date:"Y-m-d H:I" }}
+           {{ item.created_at|date:"d.m.Y H:i" }}
         </div>
     </div>
 

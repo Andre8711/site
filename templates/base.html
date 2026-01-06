@@ -17,8 +17,11 @@
 
         <nav class="main-nav">
             <a href="{% url 'home' %}">Главная</a>
-            <a href="{% url 'contact' %}">Контакты</a>
         </nav>
+
+        <form method="get" action="{% url 'search' %}" class="search-form">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Поиск..." class="search-input">
+        </form>
 
         <div class="auth-links">
             {% if user.is_authenticated %}

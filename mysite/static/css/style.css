@@ -39,9 +39,9 @@ body {
 /* Центрируем контент */
 
 .container {
-    max-width: 1100px;
+    max-width: 1280px;     
     margin: 0 auto;
-    padding: 0 16px;
+    padding: 0 20px;       
 }
 
 /* ========= ШАПКА ========= */
@@ -177,29 +177,23 @@ body {
 /* ========= ОСНОВНАЯ ОБЛАСТЬ ========= */
 
 .main {
-    padding: 26px 0 40px;
+    padding: 16px 0 28px;   /* меньше отступы сверху и снизу */
 }
 
 /* Сетка: контент + сайдбар */
 
 .page-layout {
     display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: 24px;
+    grid-template-columns: 220px minmax(0, 1fr);  
+    gap: 18px;                                    
 }
-
 /* ========= САЙДБАР ========= */
 
-.sidebar {
-    position: sticky;
-    top: 80px;
-}
-
 .sidebar-card {
-    background: var(--bg-panel);
+    background: rgba(7, 11, 27, 0.96);
     border-radius: var(--radius);
     border: 1px solid var(--accent-border);
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.6);
     padding: 14px 16px;
 }
 
@@ -210,25 +204,40 @@ body {
     font-weight: 600;
 }
 
-.sidebar ul {
+.sidebar-list {
     list-style: none;
     margin: 0;
-    padding-left: 0;
+    padding: 0;
 }
 
-.sidebar li + li {
+.sidebar-item + .sidebar-item {
     margin-top: 6px;
 }
 
-.sidebar a {
-    color: var(--text-muted);
+.sidebar-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     text-decoration: none;
+    color: var(--text-muted);
     font-size: 14px;
+    padding: 4px 0;
+    transition: color 0.15s;
 }
 
-.sidebar a:hover {
+.sidebar-link:hover {
     color: #ffffff;
 }
+
+.sidebar-badge {
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(41, 97, 255, 0.2);
+    border: 1px solid rgba(41, 97, 255, 0.6);
+    font-size: 11px;
+    text-align: center;
+    color: #d0d6ff;}
 
 /* ========= КАРТОЧКИ НОВОСТЕЙ ========= */
 
@@ -245,6 +254,7 @@ body {
     color: var(--text-main);
     box-shadow: var(--shadow-card);
     overflow: hidden;
+    margin-bottom: 12px;
 }
 
 .card-header,
@@ -277,6 +287,12 @@ body {
     color: var(--text-muted);
     margin-bottom: 10px;
 }
+.card-text-preview {
+    max-height: 9em;          /* примерно 5–6 строк */
+    overflow: hidden;
+}
+
+
 
 /* Блок с картинкой и текстом */
 
@@ -394,4 +410,26 @@ body {
         width: 100%;
         justify-content: flex-end;
     }
+}
+.search-form {
+    margin: 0 16px;
+}
+
+.search-input {
+    background: rgba(7, 11, 27, 0.9);
+    border-radius: 999px;
+    border: 1px solid rgba(73, 92, 158, 0.9);
+    padding: 5px 12px;
+    font-size: 13px;
+    color: var(--text-main);
+    min-width: 180px;
+}
+
+.search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--accent);
 }

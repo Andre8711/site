@@ -13,7 +13,30 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404
 from .models import Category, News, Comment, Like
+from django.db.models import F, Q
 
+
+class SearchResults(ListView):
+    model = News
+    template_name = 'news/search_results.html'
+    context_object_name = 'news'
+    paginate_by = 5
+
+    def get_queryset(self):
+        q = self.request.GET.get('q', '').strip()
+        if not q:
+            return News.objects.none()
+
+        return News.objects.filter(
+            Q(title__icontains=q) | Q(content__icontains=q),
+            is_published=True,
+        ).select_related('category')
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = f'Поиск: {self.request.GET.get("q", "")}'
+        context['query'] = self.request.GET.get('q', '')
+        return context
 
 
 
@@ -63,11 +86,8 @@ class ViewNews(DetailView):
         return context
 
     def post(self, request, *args, **kwargs):
-        """
-        POST-запрос на этой странице:
-        - если пришёл комментарий — добавляем комментарий.
-        (Лайки мы обрабатываем отдельной вьюхой toggle_like)
-        """
+
+
         self.object = self.get_object()
         form = CommentForm(request.POST)
 
@@ -76,7 +96,6 @@ class ViewNews(DetailView):
             comment.news = self.object
             comment.user = request.user
             comment.save()
-        # при желании можно добавить messages об успехе/ошибке
 
         return redirect(reverse('view_news', kwargs={'pk': self.object.pk}))
 

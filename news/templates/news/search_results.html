@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Поиск: {{ query }} :: {{ block.super }}
+{% endblock %}
+
+{% block sidebar %}
+    {% include 'inc/_sidebar.html' %}
+{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-3">Результаты поиска: "{{ query }}"</h2>
+
+{% if news %}
+    {% for item in news %}
+        <div class="card mb-3">
+            <div class="card-header">
+                Категория: <a href="{{ item.category.get_absolute_url }}">{{ item.category }}</a>
+            </div>
+            <div class="card-body">
+                <div class="media">
+                    {% if item.photo %}
+                        <img src="{{ item.photo.url }}" alt="" width="220" class="mr-3" style="border-radius: 8px;">
+                    {% endif %}
+                    <div class="media-body">
+                        <h5 class="card-title">
+                            <a href="{{ item.get_absolute_url }}">{{ item.title }}</a>
+                        </h5>
+                        <p class="card-text card-text-preview">
+                            {{ item.content|truncatechars_html:350|safe }}
+                        </p>
+                        <a href="{{ item.get_absolute_url }}" class="btn btn-primary">Читать далее...</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-muted">
+                {{ item.created_at|date:"d.m.Y H:i" }}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <p style="color: #a4add3;">По запросу ничего не найдено.</p>
+{% endif %}
+
+{% endblock %}

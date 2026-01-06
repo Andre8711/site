@@ -1,11 +1,19 @@
 {% load news_tags %}
 {% comment %}
-<div class="list-group">
-    {% get_list_categories as categories %}
-    {% for item in categories %}
-    <a href="{% url 'category' item.pk %}" class="list-group-item list-group-item-action">
-        {{ item.title }}</a>
-    {% endfor %}
+<div class="sidebar-card">
+    <div class="sidebar-title">Категории</div>
+    <ul class="sidebar-list">
+        {% for c in categories %}
+            <li class="sidebar-item">
+                <a href="{{ c.get_absolute_url }}" class="sidebar-link">
+                    {{ c.title }}
+                    {% if c.cnt %}
+                        <span class="sidebar-badge">{{ c.cnt }}</span>
+                    {% endif %}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
 </div>
 
 <br>
