@@ -10,37 +10,67 @@
 
 {% block content %}
 
-{# 1. НОВОСТЬ: заголовок + текст #}
+<!-- НОВОСТЬ -->
 <div class="card mb-3">
     <div class="card-header">
-        Категория: <a href="{{ news_item.category.get_absolute_url }}">{{ news_item.category }}</a>
+        Категория:
+        <a href="{{ news_item.category.get_absolute_url }}">{{ news_item.category }}</a>
     </div>
 
-    <div class="card-body">
-        {% if news_item.photo %}
-            <img src="{{ news_item.photo.url }}" alt="" width="350"
-                 class="float-left mr-3" style="border-radius: 8px;">
-        {% endif %}
+<div class="card-body">
 
-        <h5 class="card-title">{{ news_item.title }}</h5>
-
-        <div class="card-text" style="margin-top: 8px;">
-            {{ news_item.content|safe }}
+    {% if news_item.photo %}
+        <div class="news-card-image">
+            <img src="{{ news_item.photo.url }}" alt="{{ news_item.title }}">
         </div>
+    {% endif %}
+
+    <h1 class="card-title">{{ news_item.title }}</h1>
+
+    <p class="news-meta">
+        {{ news_item.created_at|date:"d.m.Y H:i" }}
+        | Автор:
+        {% if news_item.author %}
+            {{ news_item.author.username }}
+        {% else %}
+            Администрация сайта
+        {% endif %}
+        | Просмотров: {{ news_item.views }}
+    </p>
+
+    <div class="card-text">
+        {{ news_item.content|safe }}
     </div>
 
-    {# 2. Дата + лайк в футере той же карточки #}
+    {% if user.is_authenticated %}
+        {% if user.is_superuser or news_item.author == user %}
+            <div class="news-actions">
+                <a href="{% url 'edit_news' news_item.pk %}" class="btn-main">Редактировать</a>
+                <form action="{% url 'delete_news' news_item.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-outline"
+                            onclick="return confirm('Удалить эту новость?');">
+                        Удалить
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+    <!-- ЛАЙКИ -->
     <div class="card-footer text-muted"
-         style="display: flex; justify-content: space-between; align-items: center;">
-        <span>{{ news_item.created_at|date:"Y-m-d H:i" }}</span>
+         style="display:flex; justify-content:space-between; align-items:center;">
+        <span>❤ {{ likes_count }} нравится</span>
 
         <div>
             {% if user.is_authenticated %}
-                <form method="post" action="{% url 'toggle_like' news_item.pk %}" style="display: inline;">
+                <form method="post" action="{% url 'toggle_like' news_item.pk %}"
+                      style="display:inline;">
                     {% csrf_token %}
                     <button type="submit"
                             class="btn-main"
-                            style="padding: 4px 12px; font-size: 13px;">
+                            style="padding:4px 12px; font-size:13px;">
                         {% if is_liked %}
                             ❤ Убрать лайк ({{ likes_count }})
                         {% else %}
@@ -49,19 +79,15 @@
                     </button>
                 </form>
             {% else %}
-                <span style="font-size: 13px; color: #a4add3;">
-                    ❤ {{ likes_count }}
+                <span style="font-size:13px; color:#a4add3;">
+                    Чтобы поставить лайк, <a href="{% url 'login' %}">войдите</a>.
                 </span>
             {% endif %}
         </div>
     </div>
 </div>
 
-<p style="margin-top: 5px; font-size: 13px; color: #a4add3;">
-    ❤ {{ likes_count }} нравится
-</p>
-
-{# 3. КОММЕНТАРИИ – отдельно, уже после новости и лайков #}
+<!-- КОММЕНТАРИИ -->
 <div class="card mb-3" style="margin-top: 15px;">
     <div class="card-header">
         Комментарии
@@ -70,7 +96,9 @@
     <div class="card-body">
         {% if comments %}
             {% for comment in comments %}
-                <div style="margin-bottom: 10px; border-bottom: 1px solid rgba(58,77,147,0.4); padding-bottom: 8px;">
+                <div style="margin-bottom: 10px;
+                            border-bottom: 1px solid rgba(58,77,147,0.4);
+                            padding-bottom: 8px;">
                     <div style="font-size: 13px; color: #a4add3;">
                         {{ comment.user.username }} · {{ comment.created_at|date:"d.m.Y H:i" }}
                     </div>

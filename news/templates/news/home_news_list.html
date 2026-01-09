@@ -4,47 +4,49 @@
     {{ title }} :: {{ block.super }}
 {% endblock %}
 
-
 {% block sidebar %}
-{% include 'inc/_sidebar.html' %}
-
+    {% include 'inc/_sidebar.html' %}
 {% endblock %}
-
 
 {% block content %}
 
-
     {% for item in news %}
-    <div class="card mb-3">
-        <div class="card-header">
-
-            Категория: <a href="{{ item.category.get_absolute_url }}">{{ item.category }}</a>
-        </div>
-        <div class="card-body">
-            <div class="media">
-                {% if item.photo %}
-                <img src="{{ item.photo.url }}" alt="" width="350" class="mr-3">
-                {% else %}
-                <img src="https://picsum.photos/id/237/200/200" alt="" class="mr-3">
-                {% endif %}
-                <div class="media-body">
-                    <h5 class="card-title">{{ item.title }}</h5>
-                    <p class="card-text card-text-preview">
-                     {{ item.content|truncatechars_html:350|safe }}
-                    </p>
-                  <a href="{{ item.get_absolute_url }}" class="btn btn-primary">Читать далее...</a>
-                   
-                </div>
-
+        <div class="card mb-3">
+            <div class="card-header">
+                Категория:
+                <a href="{{ item.category.get_absolute_url }}">{{ item.category }}</a>
             </div>
 
-        </div>
-        <div class="card-footer text-muted">
-           {{ item.created_at|date:"d.m.Y H:i" }}
-        </div>
-    </div>
+            <div class="card-body">
+                <div class="news-list-item">
+                    {# левая колонка — картинка или заглушка #}
+                    <div class="news-list-thumb">
+                        {% if item.photo %}
+                            <img src="{{ item.photo.url }}" alt="{{ item.title }}">
+                        {% else %}
+                            <div class="news-list-thumb-placeholder">
+                                <span>Нет фото</span>
+                            </div>
+                        {% endif %}
+                    </div>
 
-{% endfor %}
+                    {# правая колонка — текст #}
+                    <div class="news-list-content">
+                        <h5 class="card-title">{{ item.title }}</h5>
+
+                        <p class="news-meta">
+                            {{ item.created_at|date:"d.m.Y H:i" }}
+                        </p>
+
+                        <p class="card-text card-text-preview">
+                            {{ item.content|truncatechars_html:350|safe }}
+                        </p>
+
+                        <a href="{{ item.get_absolute_url }}" class="btn-main">Читать далее...</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
 {% endblock %}
-
-

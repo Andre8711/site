@@ -5,6 +5,10 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from .models import News
 from .models import Comment
+from ckeditor_uploader.widgets import CKEditorUploadingWidget
+
+
+
 
 class CommentForm(forms.ModelForm):
     class Meta:
@@ -46,12 +50,13 @@ class UserRegisterForm(UserCreationForm):
 
 class NewsForm(forms.ModelForm):
     """Форма для статьи"""
+    content = forms.CharField(widget=CKEditorUploadingWidget())
+
     class Meta:
         model = News
-        fields = ['title', 'content', 'is_published', 'category']
+        fields = ['title', 'content', 'photo', 'is_published', 'category']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control'}),
-            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
             'category': forms.Select(attrs={'class': 'form-control'}),
         }
 

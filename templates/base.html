@@ -15,9 +15,21 @@
     <div class="container site-header-inner">
         <a href="{% url 'home' %}" class="logo">News<span>Portal</span></a>
 
-        <nav class="main-nav">
-            <a href="{% url 'home' %}">Главная</a>
-        </nav>
+       <nav class="main-nav">
+    <a href="{% url 'home' %}">Главная</a>
+
+    {% if user.is_authenticated %}
+        {% if user.is_superuser %}
+            <a href="{% url 'add_news' %}">Добавить новость</a>
+        {% else %}
+            {% for group in user.groups.all %}
+                {% if group.name == 'Authors' %}
+                    <a href="{% url 'add_news' %}">Добавить новость</a>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+</nav>
 
         <form method="get" action="{% url 'search' %}" class="search-form">
             <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Поиск..." class="search-input">

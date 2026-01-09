@@ -1,79 +1,39 @@
 {% extends 'base.html' %}
 
 {% block title %}
-Добавление новости :: {{ block.super }}
+    {% if form.instance.pk %}
+        Редактирование: {{ form.instance.title }} :: {{ block.super }}
+    {% else %}
+        Добавление новости :: {{ block.super }}
+    {% endif %}
 {% endblock %}
-
 
 {% block sidebar %}
-{% include 'inc/_sidebar.html' %}
-
+    {% include 'inc/_sidebar.html' %}
 {% endblock %}
 
-
 {% block content %}
+<h1>
+    {% if form.instance.pk %}
+        Редактирование новости
+    {% else %}
+        Добавление новости
+    {% endif %}
+</h1>
 
-
-<h1> Добавление новости </h1>
-<form action="{% url 'add_news' %}" method="post">
+<form method="post" enctype="multipart/form-data">
     {% csrf_token %}
+
+    {{ form.media }}   {# ВАЖНО: подключает JS/CSS CKEditor на фронте #}
 
     {{ form.as_p }}
 
-
-    {% comment %}
-    {{ form.non_field.errors }}
-    <div class="mb-3">
-        <label for="{{ form.title.id_for_label }}">Название:</label>
-        {{ form.title }}
-        <div class="invalid-feedback">
-            {{ form.title.errors }}
-        </div>
-    </div>
-
-    <div class="mb-3">
-        <label for="{{ form.content.id_for_label }}">Текст:</label>
-        {{ form.content }}
-        <div class="invalid-feedback">
-            {{ form.content.errors }}
-        </div>
-    </div>
-
-    <div class="mb-3">
-        <label for="{{ form.is_published.id_for_label }}">Опубликовано?</label>
-        {{ form.is_published }}
-        <div class="invalid-feedback">
-            {{ form.is_published.errors }}
-        </div>
-    </div>
-
-    <div class="mb-3">
-        <label for="{{ form.category.id_for_label }}">Категория</label>
-        {{ form.category }}
-        <div class="invalid-feedback">
-            {{ form.category.errors }}
-        </div>
-    </div>
-    {% endcomment %}
-
-
-    {% comment %}
-
-    {% for field in form %}
-    <div class="mb-3">
-        {{ field.label_tag }}
-        {{ field }}
-        <div class="invalid-feedback">
-            {{ field.errors }}
-        </div>
-    </div>
-    {% endfor %}
-    {% endcomment %}
-
-
-    <button type="submit" class="btn btn-primary btn-block">Добавить новость</button>
+    <button type="submit" class="btn-main">
+        {% if form.instance.pk %}
+            Сохранить изменения
+        {% else %}
+            Добавить новость
+        {% endif %}
+    </button>
 </form>
-
 {% endblock %}
-
-

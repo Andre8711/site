@@ -1,8 +1,9 @@
 from django.db import models
 from django.urls import reverse
 from django.conf import settings
+from django.contrib.auth import get_user_model
 
-
+User = get_user_model()
 
 
 class News(models.Model):
@@ -15,6 +16,15 @@ class News(models.Model):
     is_published = models.BooleanField(default=True, verbose_name='Опубликовано')
     category = models.ForeignKey('Category', on_delete=models.PROTECT, verbose_name='Категория')
     views = models.IntegerField(default=0, verbose_name='Кол-во просмотров')
+
+    author = models.ForeignKey(
+        User,
+        verbose_name='Автор',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='news',
+    )
 
     def get_absolute_url(self):
         return reverse('view_news', kwargs={"pk": self.pk})
